@@ -13,9 +13,7 @@ export default function Home() {
       <HeroSection />
 
       {/* Light Cream: About */}
-      <div className="w-full max-w-6xl mx-auto px-6 sm:px-12 md:px-20 lg:px-32">
-        <AboutSection />
-      </div>
+      <AboutSection />
 
       {/* Dark Ink: Projects (Pinned Full Viewport Scroller) */}
       <div className="section-ink w-full">
