@@ -1,8 +1,17 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { features } from "@/config/features";
 
 export function AudioToggle() {
+  if (!features.showAmbientSound) {
+    return null;
+  }
+
+  return <AudioToggleContent />;
+}
+
+function AudioToggleContent() {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 

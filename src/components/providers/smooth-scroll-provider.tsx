@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+} from "react";
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -9,12 +15,85 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+interface SmoothScrollContextValue {
+  scrollTo: (target: string | number | HTMLElement, offset?: number) => void;
+}
+
+const SmoothScrollContext = createContext<SmoothScrollContextValue>({
+  scrollTo: () => {},
+});
+
+export function useSmoothScroll() {
+  return useContext(SmoothScrollContext);
+}
+
+function getAnchorOffset(hash: string): number {
+  switch (hash) {
+    case "#about":
+      return -24;
+    case "#work":
+    case "#contact":
+    default:
+      return 0;
+  }
+}
+
 interface SmoothScrollProviderProps {
   children: React.ReactNode;
 }
 
 export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   const lenisRef = useRef<Lenis | null>(null);
+
+  const scrollTo = useCallback(
+    (target: string | number | HTMLElement, explicitOffset?: number) => {
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      const offset =
+        typeof explicitOffset === "number"
+          ? explicitOffset
+          : typeof target === "string" && target.startsWith("#")
+            ? getAnchorOffset(target)
+            : 0;
+
+      if (lenisRef.current && !reducedMotion) {
+        if (target === "#" || target === 0) {
+          lenisRef.current.scrollTo(0, { duration: 1.1 });
+          return;
+        }
+        lenisRef.current.scrollTo(target, { offset, duration: 1.1 });
+        return;
+      }
+
+      // Native fallback when reduced motion is active or Lenis isn't mounted
+      if (target === "#" || target === 0) {
+        window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+        return;
+      }
+
+      if (typeof target === "number") {
+        window.scrollTo({
+          top: Math.max(0, target + offset),
+          behavior: reducedMotion ? "auto" : "smooth",
+        });
+        return;
+      }
+
+      const el =
+        typeof target === "string" ? document.querySelector(target) : target;
+      if (el instanceof HTMLElement) {
+        const top =
+          el.getBoundingClientRect().top + window.scrollY + offset;
+        window.scrollTo({
+          top: Math.max(0, top),
+          behavior: reducedMotion ? "auto" : "smooth",
+        });
+      }
+    },
+    []
+  );
 
   useEffect(() => {
     // Strictly respect prefers-reduced-motion
@@ -36,7 +115,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
 
     lenisRef.current = lenis;
 
-    // Connect Lenis to ScrollTrigger
+    // Connect Lenis to GSAP ScrollTrigger
     lenis.on("scroll", ScrollTrigger.update);
 
     const updateTicker = (time: number) => {
@@ -45,6 +124,51 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
 
     gsap.ticker.add(updateTicker);
     gsap.ticker.lagSmoothing(0);
+
+    // Handle initial URL hash smoothly after layout/pin-spacers settle
+    if (window.location.hash) {
+      const initialHash = window.location.hash;
+      requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+        const el = document.querySelector(initialHash);
+        if (el instanceof HTMLElement) {
+          lenis.scrollTo(el, {
+            offset: getAnchorOffset(initialHash),
+            duration: 1.1,
+          });
+        }
+      });
+    }
+
+    // Intercept same-page hash anchor clicks so all #work / #about / #contact links use Lenis
+    const handleAnchorClick = (event: MouseEvent) => {
+      const anchor = (event.target as HTMLElement | null)?.closest("a");
+      if (!anchor) return;
+      const href = anchor.getAttribute("href");
+      if (!href) return;
+
+      const isRootHash = href === "#";
+      const isHashOnly = href.startsWith("#") && href.length > 1;
+      const isHomeHash =
+        href.startsWith("/#") && window.location.pathname === "/";
+
+      if (!isRootHash && !isHashOnly && !isHomeHash) return;
+
+      const hash = isHomeHash ? href.slice(1) : href;
+      if (hash === "#") {
+        event.preventDefault();
+        scrollTo(0);
+        return;
+      }
+
+      const targetEl = document.querySelector(hash);
+      if (targetEl instanceof HTMLElement) {
+        event.preventDefault();
+        scrollTo(targetEl, getAnchorOffset(hash));
+      }
+    };
+
+    document.addEventListener("click", handleAnchorClick);
 
     const handleMediaChange = (event: MediaQueryListEvent) => {
       if (event.matches) {
@@ -57,12 +181,17 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     mediaQuery.addEventListener("change", handleMediaChange);
 
     return () => {
+      document.removeEventListener("click", handleAnchorClick);
       mediaQuery.removeEventListener("change", handleMediaChange);
       gsap.ticker.remove(updateTicker);
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [scrollTo]);
 
-  return <>{children}</>;
+  return (
+    <SmoothScrollContext.Provider value={{ scrollTo }}>
+      {children}
+    </SmoothScrollContext.Provider>
+  );
 }

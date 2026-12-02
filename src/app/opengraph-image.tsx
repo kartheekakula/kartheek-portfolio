@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { content } from "@/data/content";
+import { getSiteHostLabel } from "@/config/site";
 
 export const alt = "Kartheek";
 export const size = {
@@ -9,6 +10,8 @@ export const size = {
 export const contentType = "image/png";
 
 export default async function OGImage() {
+  const hostLabel = getSiteHostLabel();
+
   return new ImageResponse(
     (
       <div
@@ -19,8 +22,8 @@ export default async function OGImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "80px",
-          backgroundColor: "#F4ECDD",
-          color: "#15120E",
+          backgroundColor: "#EFEBE3",
+          color: "#0A0A0A",
           fontFamily: "Georgia, serif",
         }}
       >
@@ -34,7 +37,7 @@ export default async function OGImage() {
             fontSize: "20px",
             letterSpacing: "4px",
             textTransform: "uppercase",
-            color: "#6F675B",
+            color: "#6B665C",
             fontFamily: "sans-serif",
           }}
         >
@@ -43,7 +46,7 @@ export default async function OGImage() {
               style={{
                 width: "12px",
                 height: "12px",
-                backgroundColor: "#EB5A1F",
+                backgroundColor: "#E85002",
               }}
             />
             <span>KARTHEEK</span>
@@ -56,11 +59,11 @@ export default async function OGImage() {
           <h1
             style={{
               fontSize: "108px",
-              fontWeight: 400,
+              fontWeight: 700,
               lineHeight: 1,
               letterSpacing: "-0.04em",
               margin: 0,
-              color: "#15120E",
+              color: "#0A0A0A",
             }}
           >
             Kartheek
@@ -69,7 +72,7 @@ export default async function OGImage() {
             style={{
               fontSize: "32px",
               fontStyle: "italic",
-              color: "#6F675B",
+              color: "#57534A",
               margin: 0,
               maxWidth: "960px",
               lineHeight: 1.35,
@@ -85,17 +88,17 @@ export default async function OGImage() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderTop: "1px solid #D9CFBB",
+            borderTop: "1px solid #C9C5BD",
             paddingTop: "28px",
             fontSize: "18px",
             fontFamily: "sans-serif",
-            color: "#6F675B",
+            color: "#6B665C",
             letterSpacing: "2px",
             textTransform: "uppercase",
           }}
         >
           <span>WORK · ABOUT · SKILLS · EXPERIENCE · LENS</span>
-          <span style={{ color: "#EB5A1F" }}>KARTHEEK.DEV</span>
+          <span style={{ color: "#E85002" }}>{hostLabel}</span>
         </div>
       </div>
     ),

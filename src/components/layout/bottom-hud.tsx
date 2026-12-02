@@ -1,8 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { features } from "@/config/features";
 
 export function BottomHud() {
+  if (!features.showRecTimecode) {
+    return null;
+  }
+
+  return <BottomHudContent />;
+}
+
+function BottomHudContent() {
   const [timecode, setTimecode] = useState("00:00:00:00");
   const [istTime, setIstTime] = useState<string>("");
 

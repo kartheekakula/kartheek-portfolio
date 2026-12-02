@@ -1,19 +1,101 @@
 @import "tailwindcss";
 
 :root {
-  --cream: #F4ECDD;
-  --ink: #15120E;
-  --tangerine: #EB5A1F;
-  --mango: #F3B33D;
-  --sky: #B9D3DE;
-  --muted: #6F675B;
-  --line: #D9CFBB;
+  /* -------------------------------------------------------------------------
+   * Color Palette (extracted from docs/inspo-design-spec.md)
+   * ------------------------------------------------------------------------- */
+  --cream: #EFEBE3;
+  --ink: #0A0A0A;
+  --dark: #000000;
+  --fg: #F9F9F9;
+  --tangerine: #E85002;
+  --accent: #E85002;
+  --mango: #FF8200;
+  --sky: #4E8D8A;
 
-  /* Semantic defaults for root / light cream page */
+  /* Muted & Surface Colors */
+  --muted: #6B665C;
+  --muted-body: #57534A;
+  --muted-strong: #2C2C28;
+  --muted-dark: #A0A0A0;
+  --muted-label-dark: #646464;
+  --email-ink: #1E1811;
+  --skill-ink: #151310;
+  --skill-cream: #F5F1E8;
+  --arc-line: #C9C5BD;
+
+  /* Borders & Hairlines */
+  --line: rgba(10, 10, 10, 0.25);
+  --line-strong: rgba(10, 10, 10, 0.9);
+  --line-tag: rgba(10, 10, 10, 0.35);
+  --border: #1A1A1A;
+  --border-dark-cta: rgba(255, 255, 255, 0.2);
+  --border-dark-track: rgba(255, 255, 255, 0.22);
+  --chip-dark-bg: rgba(255, 255, 255, 0.07);
+  --chip-dark-border: rgba(255, 255, 255, 0.13);
+
+  /* Semantic Light Base Defaults */
   --bg: var(--cream);
   --text: var(--ink);
-  --accent: var(--tangerine);
-  --surface: #ECE3D2;
+  --surface: #E5E0D5;
+
+  /* -------------------------------------------------------------------------
+   * Type Scale Tokens
+   * ------------------------------------------------------------------------- */
+  --text-hero: clamp(58px, 12vw, 196px);
+  --text-hero-mobile: clamp(36px, 12vw, 64px);
+  --text-about-h2: clamp(40px, 5vw, 72px);
+  --text-about-short: clamp(14px, 1vw, 16px);
+  --text-about-long: clamp(15px, 0.9vw, 19px);
+  --text-projects-h2: clamp(48px, 6.5vw, 93.6px);
+  --text-project-title: clamp(36px, 4vw, 57.6px);
+  --text-project-desc: clamp(13px, 1vw, 14.4px);
+  --text-skills-h3: clamp(32px, 3.6vw, 51.84px);
+  --text-skills-desc: clamp(13px, 0.95vw, 13.68px);
+  --text-skills-tag: clamp(14px, 1.05vw, 15.12px);
+  --text-xp-marquee: clamp(90px, 15vw, 220px);
+  --text-xp-marquee-mobile: clamp(64px, 30vw, 140px);
+  --text-xp-role: clamp(24px, 3vw, 42px);
+  --text-xp-year: clamp(13px, 1.1vw, 16px);
+  --text-xp-org: clamp(14px, 1.1vw, 17px);
+  --text-xp-tag: clamp(12px, 0.95vw, 14px);
+  --text-contact-h2: clamp(30px, 4vw, 48px);
+  --text-contact-email: clamp(28px, 4.4vw, 56px);
+  --text-contact-cta: clamp(15px, 1.3vw, 18px);
+  --text-nav: 13px;
+  --text-label: 11px;
+  --text-chip: 10px;
+
+  /* -------------------------------------------------------------------------
+   * Spacing Scale Tokens
+   * ------------------------------------------------------------------------- */
+  --space-page-x: 3vw;
+  --space-page-y: 3vh;
+  --space-about-gap: 4vw;
+  --space-about-pad: 3vh 3vw 8vh;
+  --space-projects-foot-y: 5vh;
+  --space-projects-foot-x: 6vw;
+  --space-skills-x: 6vw;
+  --space-skills-gap: 3vw;
+  --space-xp-cards-pad: 70vh 0 40vh;
+  --space-xp-cards-pad-mobile: 50vh 0 30vh;
+  --space-xp-card-pad: clamp(2rem, 4vw, 3.2rem);
+  --space-contact-pad: 34vh 1.5rem 8vh;
+  --space-contact-pad-mobile: 26vh 1.25rem 4rem;
+  --space-contact-gap: clamp(4rem, 10vh, 8rem);
+
+  /* -------------------------------------------------------------------------
+   * Border & Radius Tokens
+   * ------------------------------------------------------------------------- */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-chip: 3px;
+  --radius-photo: 10px;
+  --radius-bubble: 14px;
+  --radius-pill: 999px;
+  --border-hairline: 1px;
+  --border-icon: 1.5px;
+  --border-arc: 2.5px;
 
   color-scheme: light;
 }
@@ -21,41 +103,56 @@
 @theme inline {
   --color-cream: var(--cream);
   --color-ink: var(--ink);
+  --color-dark: var(--dark);
+  --color-fg: var(--fg);
   --color-tangerine: var(--tangerine);
   --color-mango: var(--mango);
   --color-sky: var(--sky);
   --color-muted: var(--muted);
+  --color-muted-body: var(--muted-body);
+  --color-muted-strong: var(--muted-strong);
+  --color-muted-dark: var(--muted-dark);
   --color-line: var(--line);
-  --color-accent: var(--tangerine);
+  --color-accent: var(--accent);
   --color-bg: var(--bg);
   --color-text: var(--text);
   --color-surface: var(--surface);
+  --color-border: var(--border);
 
   --font-serif: var(--font-playfair), Georgia, serif;
   --font-sans: var(--font-space-grotesk), system-ui, sans-serif;
   --font-display: var(--font-playfair), Georgia, serif;
+  --font-hero-sans: var(--font-hero-grotesk), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-story: var(--font-playfair), Georgia, serif;
   --font-body: var(--font-space-grotesk), system-ui, sans-serif;
   --font-mono: var(--font-space-grotesk), system-ui, sans-serif;
+
+  --radius-photo: var(--radius-photo);
+  --radius-bubble: var(--radius-bubble);
+  --radius-chip: var(--radius-chip);
+  --radius-pill: var(--radius-pill);
 }
 
-/* Light cream page base */
+/* Light bone/cream page base */
 html {
   background-color: var(--cream);
   color: var(--ink);
   color-scheme: light;
   overflow-x: hidden;
+  scroll-behavior: auto;
 }
 
-/* Dark ink sections styling for Projects and Experience */
+/* Dark sections styling for Projects and Experience */
 .section-ink {
-  background-color: var(--ink) !important;
-  color: var(--cream) !important;
-  --bg: var(--ink);
-  --text: var(--cream);
-  --line: #2E2922;
-  --muted: #9E9689;
-  --surface: #1E1A15;
+  background-color: var(--dark) !important;
+  color: var(--fg) !important;
+  --bg: var(--dark);
+  --text: var(--fg);
+  --cream: var(--fg);
+  --ink: var(--dark);
+  --line: rgba(255, 255, 255, 0.2);
+  --muted: var(--muted-dark);
+  --surface: #111111;
 }
 
 /* Konami Code Bone Invert Easter Egg */
@@ -78,22 +175,22 @@ body {
 
 /* Visible focus outline in accent color for accessibility */
 :focus-visible {
-  outline: 2px solid var(--tangerine);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 /* Accent selection */
 ::selection {
-  background-color: var(--tangerine);
+  background-color: var(--accent);
   color: #FFFFFF;
 }
 
 ::-moz-selection {
-  background-color: var(--tangerine);
+  background-color: var(--accent);
   color: #FFFFFF;
 }
 
-/* Subtle film grain overlay */
+/* Subtle film grain overlay (matches reference body::after noise) */
 .film-grain {
   position: fixed;
   inset: 0;
@@ -102,7 +199,7 @@ body {
   pointer-events: none;
   z-index: 9999;
   opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
 }
 
 /* Hairline border utilities */

@@ -16,15 +16,15 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#F4ECDD",
+          backgroundColor: "#EFEBE3",
         }}
       >
-        {/* Tangerine accent square dot */}
+        {/* Accent square dot */}
         <div
           style={{
             width: "14px",
             height: "14px",
-            backgroundColor: "#EB5A1F",
+            backgroundColor: "#E85002",
           }}
         />
       </div>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { content, SkillCategory } from "@/data/content";
+import { useSmoothScroll } from "@/components/providers/smooth-scroll-provider";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -18,6 +19,7 @@ const ARC_RADIUS = 300;
 const STEP_ANGLE = 22; // degrees between category nodes
 
 export function SkillsSection() {
+  const { scrollTo } = useSmoothScroll();
   const sectionRef = useRef<HTMLElement | null>(null);
   const arcGroupRef = useRef<SVGGElement | null>(null);
   const activeArcPathRef = useRef<SVGPathElement | null>(null);
@@ -112,10 +114,10 @@ export function SkillsSection() {
       if (st) {
         const targetProgress = index / (skills.length - 1);
         const targetScroll = st.start + targetProgress * (st.end - st.start);
-        window.scrollTo({ top: targetScroll, behavior: "smooth" });
+        scrollTo(targetScroll, 0);
       }
     },
-    [skills.length, transitionToCategory]
+    [skills.length, transitionToCategory, scrollTo]
   );
 
   // GSAP ScrollTrigger Pinned Rotation Setup

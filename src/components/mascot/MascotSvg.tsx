@@ -78,15 +78,15 @@ export function MascotSvg({
         <g id="mascot-legs">
           {isSitting ? (
             // Folded sitting legs on the floor
-            <g stroke="#15120E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="#15120E">
+            <g stroke="#0A0A0A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="#0A0A0A">
               {/* Left sitting leg & shoe */}
-              <path d="M42 80 Q34 82 32 86 Q40 88 44 84" fill="#15120E" />
+              <path d="M42 80 Q34 82 32 86 Q40 88 44 84" fill="#0A0A0A" />
               {/* Right sitting leg & shoe */}
-              <path d="M58 80 Q66 82 68 86 Q60 88 56 84" fill="#15120E" />
+              <path d="M58 80 Q66 82 68 86 Q60 88 56 84" fill="#0A0A0A" />
             </g>
           ) : (
             // Standing, walking, or dangling legs
-            <g stroke="#15120E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="#15120E">
+            <g stroke="#0A0A0A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="#0A0A0A">
               {/* Left leg & shoe */}
               <g
                 style={{
@@ -95,7 +95,7 @@ export function MascotSvg({
                 }}
               >
                 <line x1="42" y1="80" x2="40" y2="98" />
-                <ellipse cx="38" cy="99" rx="4.5" ry="3" fill="#15120E" />
+                <ellipse cx="38" cy="99" rx="4.5" ry="3" fill="#0A0A0A" />
               </g>
 
               {/* Right leg & shoe */}
@@ -106,7 +106,7 @@ export function MascotSvg({
                 }}
               >
                 <line x1="58" y1="80" x2="60" y2="98" />
-                <ellipse cx="62" cy="99" rx="4.5" ry="3" fill="#15120E" />
+                <ellipse cx="62" cy="99" rx="4.5" ry="3" fill="#0A0A0A" />
               </g>
             </g>
           )}
@@ -123,19 +123,19 @@ export function MascotSvg({
                 ? "M38 58 Q34 72 38 78 Q50 82 62 78 Q66 72 62 58 Z"
                 : "M38 58 Q35 70 39 80 Q50 82 61 80 Q65 70 62 58 Z"
             }
-            fill="#F4ECDD"
-            stroke="#15120E"
+            fill="#EFEBE3"
+            stroke="#0A0A0A"
             strokeWidth="2"
             strokeLinejoin="round"
           />
           {/* Subtle center seam/button */}
-          <line x1="50" y1="64" x2="50" y2="72" stroke="#15120E" strokeWidth="1.2" strokeLinecap="round" strokeOpacity="0.5" />
+          <line x1="50" y1="64" x2="50" y2="72" stroke="#0A0A0A" strokeWidth="1.2" strokeLinecap="round" strokeOpacity="0.5" />
         </g>
 
         {/* ========================================================= */}
         {/* 3. ARMS (Separate group)                                  */}
         {/* ========================================================= */}
-        <g id="mascot-arms" stroke="#15120E" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none">
+        <g id="mascot-arms" stroke="#0A0A0A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none">
           {state === "shoot" ? (
             // Both hands holding up camera taking a photo
             <>
@@ -187,12 +187,12 @@ export function MascotSvg({
               width="16"
               height="6"
               rx="1.5"
-              fill="#15120E"
-              stroke="#F4ECDD"
+              fill="#0A0A0A"
+              stroke="#EFEBE3"
               strokeWidth="1.5"
             />
             {/* Viewfinder glass hole */}
-            <rect x="46" y="18" width="8" height="2" rx="0.5" fill="#F4ECDD" opacity="0.6" />
+            <rect x="46" y="18" width="8" height="2" rx="0.5" fill="#EFEBE3" opacity="0.6" />
           </g>
 
           {/* Camera Head: rounded rectangle in ink with cream outline */}
@@ -203,15 +203,15 @@ export function MascotSvg({
             width="52"
             height="38"
             rx="6"
-            fill="#15120E"
-            stroke="#F4ECDD"
+            fill="#0A0A0A"
+            stroke="#EFEBE3"
             strokeWidth="2.5"
             strokeLinejoin="round"
           />
 
           {/* Tangerine record light on top-left corner */}
           <g id="mascot-rec-light">
-            <circle cx="31" cy="28" r="2.2" fill="#EB5A1F" />
+            <circle cx="31" cy="28" r="2.2" fill="#E85002" />
             <circle cx="31" cy="28" r="0.75" fill="#FFFFFF" opacity="0.8" />
           </g>
 
@@ -220,7 +220,7 @@ export function MascotSvg({
           {/* ======================================================= */}
           <g id="mascot-lens">
             {/* Outer cream ring */}
-            <circle cx="50" cy="40" r="14" fill="#F4ECDD" stroke="#15120E" strokeWidth="1.75" />
+            <circle cx="50" cy="40" r="14" fill="#EFEBE3" stroke="#0A0A0A" strokeWidth="1.75" />
 
             {/* Inner dark aperture body */}
             <circle cx="50" cy="40" r="10.5" fill="#2A2620" />
@@ -231,7 +231,7 @@ export function MascotSvg({
               <path
                 d="M44 41 Q50 45 56 41"
                 fill="none"
-                stroke="#F4ECDD"
+                stroke="#EFEBE3"
                 strokeWidth="2"
                 strokeLinecap="round"
               />
@@ -242,7 +242,7 @@ export function MascotSvg({
                 y1="40"
                 x2="57"
                 y2="40"
-                stroke="#F4ECDD"
+                stroke="#EFEBE3"
                 strokeWidth="2"
                 strokeLinecap="round"
               />
@@ -250,9 +250,9 @@ export function MascotSvg({
               // Pupil that tracks cursor
               <g id="mascot-pupil" style={{ transform: `translate3d(${pupil.x}px, ${pupil.y}px, 0)` }}>
                 {/* Moving ink pupil */}
-                <circle cx="50" cy="40" r="5" fill="#15120E" />
+                <circle cx="50" cy="40" r="5" fill="#0A0A0A" />
                 {/* Tiny cream catchlight specular reflection dot */}
-                <circle cx="48.5" cy="38.5" r="1.5" fill="#F4ECDD" />
+                <circle cx="48.5" cy="38.5" r="1.5" fill="#EFEBE3" />
               </g>
             )}
           </g>
@@ -279,7 +279,7 @@ export function MascotSvg({
       {/* 7. SLEEP Zs (Floating upward)                               */}
       {/* =========================================================== */}
       {isSleeping && (
-        <g id="mascot-sleep-z" fill="#15120E" opacity="0.85" className="animate-pulse">
+        <g id="mascot-sleep-z" fill="#0A0A0A" opacity="0.85" className="animate-pulse">
           <text x="68" y="16" fontSize="11" fontFamily="var(--font-space-grotesk), sans-serif" fontWeight="bold">
             z
           </text>

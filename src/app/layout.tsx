@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Space_Grotesk } from "next/font/google";
+import { Playfair_Display, Space_Grotesk, Inter } from "next/font/google";
 import "./globals.css";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
 import { FilmGrain } from "@/components/film-grain";
@@ -8,10 +8,12 @@ import { TopNav } from "@/components/layout/top-nav";
 import { BottomHud } from "@/components/layout/bottom-hud";
 import { AudioToggle } from "@/components/layout/audio-toggle";
 import { ClientWidgets } from "@/components/layout/client-widgets";
+import { features } from "@/config/features";
+import { getSiteUrl } from "@/config/site";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  weight: ["400", "700", "900"],
   style: ["normal", "italic"],
   variable: "--font-playfair",
   display: "swap",
@@ -19,19 +21,29 @@ const playfair = Playfair_Display({
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-space-grotesk",
   display: "swap",
 });
 
+const heroGrotesk = Inter({
+  subsets: ["latin"],
+  weight: ["500", "700", "800"],
+  variable: "--font-hero-grotesk",
+  display: "swap",
+});
+
+const siteUrl = getSiteUrl();
+
 export const viewport: Viewport = {
-  themeColor: "#F4ECDD",
+  themeColor: "#EFEBE3",
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://kartheek.dev"),
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Kartheek",
     template: "%s | Kartheek",
@@ -42,7 +54,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Kartheek",
     description: "Portfolio of Kartheek.",
-    url: "https://kartheek.dev",
+    url: siteUrl,
     siteName: "Kartheek",
     locale: "en_US",
     type: "website",
@@ -73,16 +85,18 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${playfair.variable} ${spaceGrotesk.variable}`}
+      className={`${playfair.variable} ${spaceGrotesk.variable} ${heroGrotesk.variable}`}
     >
-      <body className="bg-cream text-ink font-sans min-h-screen relative antialiased overflow-x-hidden selection:bg-tangerine selection:text-white">
-        <ScrollProgress />
-        <FilmGrain />
-        <TopNav />
-        <BottomHud />
-        <AudioToggle />
-        <ClientWidgets />
-        <SmoothScrollProvider>{children}</SmoothScrollProvider>
+      <body className="bg-cream text-ink font-sans min-h-screen relative antialiased overflow-x-hidden selection:bg-accent selection:text-white">
+        <SmoothScrollProvider>
+          <ScrollProgress />
+          <FilmGrain />
+          <TopNav />
+          {features.showRecTimecode && <BottomHud />}
+          {features.showAmbientSound && <AudioToggle />}
+          <ClientWidgets />
+          {children}
+        </SmoothScrollProvider>
       </body>
     </html>
   );

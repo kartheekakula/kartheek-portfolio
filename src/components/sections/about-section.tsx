@@ -5,12 +5,14 @@ import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { content } from "@/data/content";
+import { useSmoothScroll } from "@/components/providers/smooth-scroll-provider";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
 export function AboutSection() {
+  const { scrollTo } = useSmoothScroll();
   const sectionRef = useRef<HTMLElement | null>(null);
   const paragraphRef = useRef<HTMLDivElement | null>(null);
   const linesRef = useRef<(HTMLSpanElement | null)[]>([]);
@@ -68,10 +70,7 @@ export function AboutSection() {
 
   const handleScrollToContact = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
-    const target = document.querySelector("#contact");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth" });
-    }
+    scrollTo("#contact");
   };
 
   return (
