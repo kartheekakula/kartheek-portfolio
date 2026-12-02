@@ -9,5 +9,6 @@ export const features = {
   showAmbientSound: false,
   /** Mobile MENU toggle button + dropdown in TopNav (when false, links remain inline) */
   showMobileMenuButton: false,
+  /** Logo wordmark in TopNav (when false, displays the top-left tagline instead) */
+  showHeaderLogo: false,
 } as const;
-

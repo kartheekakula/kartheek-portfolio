@@ -75,6 +75,7 @@ export interface Film {
 
 export interface PortfolioContent {
   name: string;
+  headerTagline: string;
   email: string;
   heroStatement: string;
   aboutText: string;
@@ -95,6 +96,7 @@ export interface PortfolioContent {
 
 export const content: PortfolioContent = {
   name: "Kartheek",
+  headerTagline: "//BUILDING AND CREATING",
   email: "kartheekav29@gmail.com",
   heroStatement:
     "I'm Kartheek Akula, a builder based in India. I come from the intersection of tech and creativity, bringing my creative vision and technical capabilities to the table.",
