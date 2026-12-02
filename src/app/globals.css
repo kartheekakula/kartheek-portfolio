@@ -138,7 +138,7 @@ html {
   background-color: var(--cream);
   color: var(--ink);
   color-scheme: light;
-  overflow-x: hidden;
+  overflow-x: clip;
   scroll-behavior: auto;
 }
 
@@ -168,7 +168,7 @@ body {
   min-height: 100vh;
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -221,6 +221,41 @@ body {
 
 .border-hairline-r {
   border-right: 1px solid var(--line);
+}
+
+/* Projects aurora gradient animation (spec: 22s linear infinite) */
+@keyframes aurora-flow {
+  0% {
+    background-position: 50% 50%;
+  }
+  100% {
+    background-position: 350% 50%;
+  }
+}
+
+.aurora-flow {
+  background-image: repeating-linear-gradient(
+    100deg,
+    #E85002 10%,
+    #C10801 17%,
+    #4E8D8A 24%,
+    #FF8200 31%,
+    #7A1A00 38%
+  );
+  background-size: 300% 200%;
+  filter: blur(24px);
+  opacity: 0.85;
+  animation: aurora-flow 22s linear infinite;
+  -webkit-mask-image: radial-gradient(
+    ellipse 82% 92% at 88% 22%,
+    #000 12%,
+    transparent 72%
+  );
+  mask-image: radial-gradient(
+    ellipse 82% 92% at 88% 22%,
+    #000 12%,
+    transparent 72%
+  );
 }
 
 /* Strict prefers-reduced-motion reset */

@@ -15,11 +15,12 @@ export interface Project {
   category: string;
   badge?: string;
   status?: string;
+  comingSoon?: boolean;
   year: string;
   description: string;
   tags: string[];
   previewImage: string;
-  caseStudy: ProjectCaseStudy;
+  caseStudy?: ProjectCaseStudy;
 }
 
 export interface SkillCategory {
@@ -113,7 +114,7 @@ export const content: PortfolioContent = {
       numeral: "01",
       slug: "edge-ocr",
       title: "Edge-OCR Bus Route Identifier",
-      category: "Embedded, Computer Vision, Accessibility",
+      category: "Embedded · Computer Vision · Accessibility",
       year: "2025",
       description:
         "A low-cost wearable that reads bus route numbers and announces them through audio and touch for visually impaired commuters.",
@@ -135,7 +136,7 @@ export const content: PortfolioContent = {
       slug: "arkee",
       title: "Arkee",
       category: "Founder Project",
-      status: "In progress",
+      status: "In Progress",
       year: "2026",
       description:
         "A platform where filmmakers share short films, build portfolio profiles, and collaborate by craft.",
@@ -144,12 +145,27 @@ export const content: PortfolioContent = {
       caseStudy: {
         role: "Founder",
         year: "2026",
-        status: "In progress",
+        status: "In Progress",
         summary:
           "A community and discovery platform for independent filmmakers.",
         what: "A focused space for directors, cinematographers, and editors to showcase their work and connect for productions.",
         how: "Currently developing the core platform architecture and validating the workflow directly with filmmakers.",
       },
+    },
+    // Placeholder entry for slot 03 — Kartheek will replace this with real project details later.
+    {
+      id: "project-tbd",
+      numeral: "03",
+      slug: "tbd",
+      title: "TBD",
+      category: "Upcoming · Exploration",
+      status: "Coming Soon",
+      comingSoon: true,
+      year: "2026",
+      description:
+        "A new build currently in the works. Architecture notes, technical breakdown, and full case study will live here once shipped.",
+      tags: ["In Exploration", "Coming Soon"],
+      previewImage: "/images/projects/arkee.jpg",
     },
   ],
 
@@ -157,32 +173,44 @@ export const content: PortfolioContent = {
     {
       numeral: "01",
       category: "Languages",
-      description: "Core languages I use to write backend logic, web interfaces, and scripts.",
+      description:
+        "Core languages I use to write backend logic, web interfaces, and scripts.",
       items: ["Java", "Python", "JavaScript", "TypeScript", "SQL"],
     },
     {
       numeral: "02",
       category: "Frontend",
-      description: "Tools I rely on to build responsive, tactile web interfaces and smooth motion.",
+      description:
+        "Tools I rely on to build responsive interfaces and smooth, intentional motion.",
       items: ["React", "Next.js", "Tailwind CSS", "GSAP"],
     },
     {
       numeral: "03",
-      category: "Backend",
-      description: "Servers, APIs, and databases I use to structure and persist application data.",
-      items: ["Node.js", "REST APIs", "PostgreSQL", "MongoDB"],
+      category: "Backend & Data",
+      description:
+        "APIs, servers, and databases that keep application data structured and fast.",
+      items: ["Node.js", "Express", "REST APIs", "PostgreSQL", "MongoDB"],
     },
     {
       numeral: "04",
-      category: "AI and Embedded",
-      description: "Edge hardware and intelligent models for processing real-world inputs.",
-      items: ["OCR", "Computer Vision", "Raspberry Pi", "RAG"],
+      category: "Embedded & Vision",
+      description:
+        "Hardware and on-device vision pipelines built to process real-world inputs.",
+      items: ["Raspberry Pi", "OCR", "Computer Vision", "Edge AI"],
     },
     {
       numeral: "05",
-      category: "Tools and Creative",
-      description: "Software I use daily for version control, interface design, video editing, and deployment.",
-      items: ["Git", "Vercel", "Figma", "Premiere Pro", "DaVinci Resolve"],
+      category: "Tools",
+      description:
+        "Version control, design, and deployment tools I use to ship every project.",
+      items: ["Git", "GitHub", "Vercel", "Figma"],
+    },
+    {
+      numeral: "06",
+      category: "Creative",
+      description:
+        "Editing, color grading, and narrative pacing drawn from filmmaking and freelance work.",
+      items: ["Premiere Pro", "DaVinci Resolve", "After Effects", "Storytelling"],
     },
   ],
 

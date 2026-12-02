@@ -7,8 +7,12 @@ interface CaseStudyPageProps {
   params: Promise<{ slug: string }>;
 }
 
+const caseStudyProjects = content.projects.filter(
+  (project) => !project.comingSoon && Boolean(project.caseStudy)
+);
+
 export function generateStaticParams() {
-  return content.projects.map((project) => ({
+  return caseStudyProjects.map((project) => ({
     slug: project.slug,
   }));
 }
@@ -17,7 +21,7 @@ export async function generateMetadata({
   params,
 }: CaseStudyPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const project = content.projects.find((p) => p.slug === slug);
+  const project = caseStudyProjects.find((p) => p.slug === slug);
 
   if (!project) {
     return {
@@ -33,15 +37,16 @@ export async function generateMetadata({
 
 export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
   const { slug } = await params;
-  const currentIndex = content.projects.findIndex((p) => p.slug === slug);
+  const currentIndex = caseStudyProjects.findIndex((p) => p.slug === slug);
 
   if (currentIndex === -1) {
     notFound();
   }
 
-  const project = content.projects[currentIndex];
-  const { caseStudy } = project;
-  const nextProject = content.projects[(currentIndex + 1) % content.projects.length];
+  const project = caseStudyProjects[currentIndex];
+  const caseStudy = project.caseStudy!;
+  const nextProject =
+    caseStudyProjects[(currentIndex + 1) % caseStudyProjects.length];
 
   return (
     <article className="min-h-screen px-6 pt-28 pb-32 sm:px-12 md:px-20 lg:px-32 max-w-4xl mx-auto flex flex-col gap-14 sm:gap-16 bg-cream text-ink">

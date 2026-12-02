@@ -7,6 +7,7 @@ import {
   useEffect,
   useRef,
 } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -44,6 +45,8 @@ interface SmoothScrollProviderProps {
 
 export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   const lenisRef = useRef<Lenis | null>(null);
+  const pathname = usePathname();
+  const prevPathnameRef = useRef<string | null>(null);
 
   const scrollTo = useCallback(
     (target: string | number | HTMLElement, explicitOffset?: number) => {
@@ -188,6 +191,57 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       lenisRef.current = null;
     };
   }, [scrollTo]);
+
+  // Refresh ScrollTrigger & align hash scroll when navigating back from /work/* routes
+  useEffect(() => {
+    const previousPath = prevPathnameRef.current;
+    prevPathnameRef.current = pathname;
+
+    if (previousPath === null || previousPath === pathname) return;
+
+    let innerRaf = 0;
+    let settleTimer = 0;
+
+    const alignAfterRouteChange = () => {
+      lenisRef.current?.resize();
+      ScrollTrigger.refresh();
+      lenisRef.current?.resize();
+
+      const hash = window.location.hash;
+      if (!hash) return;
+
+      const target = document.querySelector(hash);
+      if (target instanceof HTMLElement) {
+        const anchor = (target.closest(".pin-spacer") as HTMLElement | null) ?? target;
+        const targetTop = Math.max(
+          0,
+          anchor.getBoundingClientRect().top +
+            window.scrollY +
+            getAnchorOffset(hash)
+        );
+        if (lenisRef.current) {
+          lenisRef.current.resize();
+          lenisRef.current.scrollTo(targetTop, { immediate: true });
+        } else {
+          window.scrollTo({ top: targetTop, behavior: "auto" });
+        }
+      }
+    };
+
+    const outerRaf = requestAnimationFrame(() => {
+      innerRaf = requestAnimationFrame(() => {
+        alignAfterRouteChange();
+        // Re-align cleanly once fonts/images finish settling so pin-spacers never cause a jump
+        settleTimer = window.setTimeout(alignAfterRouteChange, 120);
+      });
+    });
+
+    return () => {
+      cancelAnimationFrame(outerRaf);
+      cancelAnimationFrame(innerRaf);
+      window.clearTimeout(settleTimer);
+    };
+  }, [pathname]);
 
   return (
     <SmoothScrollContext.Provider value={{ scrollTo }}>

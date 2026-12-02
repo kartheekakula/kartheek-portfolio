@@ -87,7 +87,7 @@ export default function RootLayout({
       lang="en"
       className={`${playfair.variable} ${spaceGrotesk.variable} ${heroGrotesk.variable}`}
     >
-      <body className="bg-cream text-ink font-sans min-h-screen relative antialiased overflow-x-hidden selection:bg-accent selection:text-white">
+      <body className="bg-cream text-ink font-sans min-h-screen relative antialiased overflow-x-clip selection:bg-accent selection:text-white">
         <SmoothScrollProvider>
           <ScrollProgress />
           <FilmGrain />

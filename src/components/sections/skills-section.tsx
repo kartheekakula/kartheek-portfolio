@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { content, SkillCategory } from "@/data/content";
@@ -10,380 +10,336 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-// Arc Geometry Constants (Desktop)
-const SVG_WIDTH = 500;
-const SVG_HEIGHT = 700;
-const CENTER_X = 50;
-const CENTER_Y = 350;
-const ARC_RADIUS = 300;
-const STEP_ANGLE = 22; // degrees between category nodes
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+// Large off-screen circle arc geometry matching docs/inspo-design-spec.md
+const SVG_WIDTH = 340;
+const SVG_HEIGHT = 900;
+const ARC_CX = -560;
+const ARC_CY = 450;
+const ARC_R = 820;
+const STEP_DEG = 8.2;
+const INITIAL_HEAD_DEG = 7;
+const FINAL_TAIL_DEG = 14;
+const HEAD_TRAVEL_DEG =
+  INITIAL_HEAD_DEG - (FINAL_TAIL_DEG - 5 * STEP_DEG); // 34deg sweep across progress 0..1
+
+function degToRad(deg: number): number {
+  return (deg * Math.PI) / 180;
+}
+
+function pointOnArc(deg: number): { x: number; y: number } {
+  const rad = degToRad(deg);
+  return {
+    x: ARC_CX + ARC_R * Math.cos(rad),
+    y: ARC_CY + ARC_R * Math.sin(rad),
+  };
+}
+
+function describeArc(startDeg: number, endDeg: number): string {
+  if (Math.abs(endDeg - startDeg) < 0.01) {
+    const p = pointOnArc(startDeg);
+    return `M ${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
+  }
+  const start = pointOnArc(startDeg);
+  const end = pointOnArc(endDeg);
+  const largeArc = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+  const sweep = endDeg >= startDeg ? 1 : 0;
+  return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${ARC_R} ${ARC_R} 0 ${largeArc} ${sweep} ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
+}
+
+const BASE_ARC_PATH = describeArc(-48, 48);
 
 export function SkillsSection() {
   const { scrollTo } = useSmoothScroll();
   const sectionRef = useRef<HTMLElement | null>(null);
-  const arcGroupRef = useRef<SVGGElement | null>(null);
-  const activeArcPathRef = useRef<SVGPathElement | null>(null);
-  const desktopContentRef = useRef<HTMLDivElement | null>(null);
-  const mobileContentRef = useRef<HTMLDivElement | null>(null);
-  const desktopPillsRef = useRef<HTMLDivElement | null>(null);
-  const mobilePillsRef = useRef<HTMLDivElement | null>(null);
+  const activePathRef = useRef<SVGPathElement | null>(null);
+  const nodeRefs = useRef<(SVGGElement | null)[]>([]);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const pillsRef = useRef<HTMLDivElement | null>(null);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
 
   const [activeIdx, setActiveIdx] = useState(0);
-  const [displayedIdx, setDisplayedIdx] = useState(0);
   const activeIdxRef = useRef(0);
-  const isTransitioningRef = useRef(false);
+  const hasMountedRef = useRef(false);
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
 
   const { skills } = content;
 
-  // Node base angles relative to center horizontal (index 2 is 0 deg)
-  const nodeAngles = skills.map((_, i) => (i - 2) * STEP_ANGLE);
+  const updateArcGeometry = useCallback(
+    (progress: number) => {
+      const clamped = Math.max(0, Math.min(1, progress));
+      const headDeg = INITIAL_HEAD_DEG - clamped * HEAD_TRAVEL_DEG;
+      const tailDeg = headDeg + clamped * (skills.length - 1) * STEP_DEG;
 
-  // Transition content when active category changes
-  const transitionToCategory = useCallback((newIdx: number) => {
-    if (newIdx === activeIdxRef.current || isTransitioningRef.current) return;
-    isTransitioningRef.current = true;
-    activeIdxRef.current = newIdx;
-    setActiveIdx(newIdx);
+      if (activePathRef.current) {
+        activePathRef.current.setAttribute(
+          "d",
+          describeArc(headDeg, Math.max(headDeg, tailDeg))
+        );
+      }
 
-    const wrappers = [
-      desktopContentRef.current,
-      mobileContentRef.current,
-    ].filter((el): el is HTMLDivElement => el !== null);
+      skills.forEach((_, idx) => {
+        const node = nodeRefs.current[idx];
+        if (!node) return;
+        const pos = pointOnArc(headDeg + idx * STEP_DEG);
+        node.setAttribute(
+          "transform",
+          `translate(${pos.x.toFixed(2)}, ${pos.y.toFixed(2)})`
+        );
+      });
+    },
+    [skills]
+  );
 
-    if (wrappers.length === 0) {
-      setDisplayedIdx(newIdx);
-      isTransitioningRef.current = false;
+  // Animate panel + staggered chips whenever active category changes (non-blocking)
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
       return;
     }
 
-    // 1. Old text slides up 24px and fades out (0.35s)
-    gsap.to(wrappers, {
-      y: -24,
-      opacity: 0,
-      duration: 0.35,
-      ease: "power2.in",
-      onComplete: () => {
-        setDisplayedIdx(newIdx);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
 
-        // 2. New text slides in from below (0.5s, power3.out)
-        gsap.fromTo(
-          wrappers,
-          { y: 24, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.5,
-            ease: "power3.out",
-            onComplete: () => {
-              isTransitioningRef.current = false;
-            },
-          }
-        );
+    const panel = panelRef.current;
+    const pills = pillsRef.current?.querySelectorAll(".sk-tag");
 
-        // 3. Pills appear with a stagger of 0.06s, each rising 12px
-        const pillContainers = [
-          desktopPillsRef.current,
-          mobilePillsRef.current,
-        ].filter(Boolean);
+    if (panel) {
+      gsap.fromTo(
+        panel,
+        { opacity: 0, y: 16 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.45,
+          ease: "power3.out",
+          overwrite: "auto",
+        }
+      );
+    }
 
-        pillContainers.forEach((container) => {
-          const pillEls = container?.querySelectorAll(".skill-pill");
-          if (pillEls && pillEls.length > 0) {
-            gsap.fromTo(
-              pillEls,
-              { y: 12, opacity: 0 },
-              {
-                y: 0,
-                opacity: 1,
-                duration: 0.45,
-                stagger: 0.06,
-                ease: "power3.out",
-              }
-            );
-          }
-        });
-      },
-    });
-  }, []);
+    if (pills && pills.length > 0) {
+      gsap.fromTo(
+        pills,
+        { opacity: 0, y: 10 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.36,
+          stagger: 0.045,
+          ease: "power3.out",
+          overwrite: "auto",
+        }
+      );
+    }
+  }, [activeIdx]);
 
-  const handleNodeClick = useCallback(
-    (index: number) => {
-      transitionToCategory(index);
-      const st = scrollTriggerRef.current;
-      if (st) {
-        const targetProgress = index / (skills.length - 1);
-        const targetScroll = st.start + targetProgress * (st.end - st.start);
-        scrollTo(targetScroll, 0);
-      }
-    },
-    [skills.length, transitionToCategory, scrollTo]
-  );
+  // Bind sticky 600vh scroll range to ScrollTrigger synced with Lenis
+  useIsomorphicLayoutEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
 
-  // GSAP ScrollTrigger Pinned Rotation Setup
-  useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
+    setIsReducedMotion(prefersReducedMotion);
 
-    if (prefersReducedMotion || !sectionRef.current) return;
+    updateArcGeometry(0);
+
+    if (prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
-      // Total rotation from category 0 (+44 deg) to category 4 (-44 deg)
-      const maxAngle = 2 * STEP_ANGLE; // 44
-      const arcPath = activeArcPathRef.current;
-      const pathLength = arcPath ? arcPath.getTotalLength() : 600;
-
-      if (arcPath) {
-        arcPath.style.strokeDasharray = `${pathLength}`;
-        arcPath.style.strokeDashoffset = `${pathLength * 0.85}`;
-      }
-
-      // Pin section for 5 steps length
       const st = ScrollTrigger.create({
-        trigger: sectionRef.current,
+        trigger: section,
         start: "top top",
-        end: "+=2600",
-        pin: true,
-        scrub: 1.2,
-        anticipatePin: 1,
+        end: "bottom bottom",
         invalidateOnRefresh: true,
         onUpdate: (self) => {
-          const progress = self.progress; // 0 to 1
-
-          // 1. Continuous smooth rotation of the arc group around center
-          const currentRotation = maxAngle - progress * (2 * maxAngle);
-          if (arcGroupRef.current) {
-            arcGroupRef.current.setAttribute(
-              "transform",
-              `rotate(${currentRotation} ${CENTER_X} ${CENTER_Y})`
-            );
-
-            // Counter-rotate each node so numeral text stays upright
-            const nodes = arcGroupRef.current.querySelectorAll(".arc-node");
-            nodes.forEach((node) => {
-              const nx = parseFloat(node.getAttribute("data-cx") || "0");
-              const ny = parseFloat(node.getAttribute("data-cy") || "0");
-              node.setAttribute(
-                "transform",
-                `rotate(${-currentRotation} ${nx} ${ny})`
-              );
-            });
-          }
-
-          // 2. Active arc progress line (darkens up to the active one)
-          if (arcPath) {
-            // progress 0 -> offset = pathLength * 0.82 (reaches node 0)
-            // progress 1 -> offset = pathLength * 0.08 (reaches node 4)
-            const activeFraction = 0.18 + progress * 0.74;
-            const offset = pathLength * (1 - Math.min(1, activeFraction));
-            arcPath.style.strokeDashoffset = `${offset}`;
-          }
-
-          // 3. Determine active category step (0 to 4)
-          const stepIndex = Math.min(
+          updateArcGeometry(self.progress);
+          const nextIdx = Math.min(
             skills.length - 1,
-            Math.max(0, Math.round(progress * (skills.length - 1)))
+            Math.max(0, Math.round(self.progress * (skills.length - 1)))
           );
-
-          if (stepIndex !== activeIdxRef.current) {
-            transitionToCategory(stepIndex);
+          if (nextIdx !== activeIdxRef.current) {
+            activeIdxRef.current = nextIdx;
+            setActiveIdx(nextIdx);
           }
+        },
+        onRefresh: (self) => {
+          updateArcGeometry(self.progress);
         },
       });
 
       scrollTriggerRef.current = st;
-    }, sectionRef);
+    }, section);
 
-    return () => ctx.revert();
-  }, [skills, transitionToCategory]);
+    return () => {
+      scrollTriggerRef.current = null;
+      ctx.revert();
+    };
+  }, [skills.length, updateArcGeometry]);
 
-  const currentCategory: SkillCategory = skills[displayedIdx] || skills[0];
+  const handleNodeSelect = useCallback(
+    (index: number) => {
+      const clampedIdx = Math.max(0, Math.min(skills.length - 1, index));
+      const fraction = clampedIdx / Math.max(1, skills.length - 1);
 
-  // SVG Arc Path Calculation
-  // From angle -54 deg to +54 deg
-  const startRad = (-54 * Math.PI) / 180;
-  const endRad = (54 * Math.PI) / 180;
-  const arcStartX = CENTER_X + ARC_RADIUS * Math.cos(startRad);
-  const arcStartY = CENTER_Y + ARC_RADIUS * Math.sin(startRad);
-  const arcEndX = CENTER_X + ARC_RADIUS * Math.cos(endRad);
-  const arcEndY = CENTER_Y + ARC_RADIUS * Math.sin(endRad);
-  const arcPathD = `M ${arcStartX} ${arcStartY} A ${ARC_RADIUS} ${ARC_RADIUS} 0 0 1 ${arcEndX} ${arcEndY}`;
+      if (isReducedMotion) {
+        activeIdxRef.current = clampedIdx;
+        setActiveIdx(clampedIdx);
+        updateArcGeometry(fraction);
+        return;
+      }
+
+      const st = scrollTriggerRef.current;
+      if (st && st.end > st.start) {
+        const targetY = st.start + fraction * (st.end - st.start);
+        scrollTo(targetY, 0);
+        return;
+      }
+
+      const section = sectionRef.current;
+      if (section) {
+        const sectionTop =
+          section.getBoundingClientRect().top + window.scrollY;
+        const travel = Math.max(0, section.offsetHeight - window.innerHeight);
+        scrollTo(sectionTop + fraction * travel, 0);
+      }
+    },
+    [isReducedMotion, scrollTo, skills.length, updateArcGeometry]
+  );
+
+  const currentCategory: SkillCategory = skills[activeIdx] || skills[0];
 
   return (
     <section
       id="skills"
       ref={sectionRef}
-      className="relative w-full h-screen bg-cream text-ink overflow-hidden flex flex-col justify-between select-none border-t border-line"
+      className="relative w-full h-[600vh] bg-[#EFEBE3] text-[#0A0A0A] select-none motion-reduce:h-auto motion-reduce:py-20"
     >
-      {/* ========================================================= */}
-      {/* DESKTOP & TABLET LAYOUT (>= lg)                           */}
-      {/* ========================================================= */}
-      <div className="hidden lg:flex w-full h-full items-center relative">
-        {/* Left Side: Circular Arc SVG cut off by screen edge */}
-        <div className="w-[42vw] max-w-[500px] h-full flex items-center justify-start relative overflow-hidden pointer-events-none">
-          <svg
-            viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-            className="w-full h-[90%] overflow-visible"
-          >
-            {/* Background static arc in --line */}
-            <path
-              d={arcPathD}
-              fill="none"
-              stroke="var(--line)"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-
-            {/* Connecting progress arc that darkens up to active step */}
-            <path
-              ref={activeArcPathRef}
-              d={arcPathD}
-              fill="none"
-              stroke="var(--ink)"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-
-            {/* Rotatable Group containing all category nodes */}
-            <g
-              ref={arcGroupRef}
-              transform={`rotate(44 ${CENTER_X} ${CENTER_Y})`}
-              className="will-change-transform"
+      {/* Sticky full-viewport stage inside the 600vh scroll track */}
+      <div className="sticky top-0 h-[100dvh] w-full flex items-center motion-reduce:static motion-reduce:h-auto">
+        <div className="w-full h-full grid grid-cols-1 min-[900px]:grid-cols-[clamp(240px,22.4vw,322px)_minmax(340px,452px)_1fr] items-center justify-items-center min-[900px]:justify-items-stretch gap-[3vw] px-6 min-[900px]:px-[6vw] max-[899px]:pt-[4vh]">
+          {/* Left Column (Desktop >= 900px): SVG Arc + Numbered Nodes 01..06 */}
+          <div className="hidden min-[900px]:block relative w-full h-full overflow-visible">
+            <svg
+              viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
+              preserveAspectRatio="xMidYMid meet"
+              className="w-full h-full overflow-visible"
+              aria-label="Skill categories dial"
             >
-              {skills.map((cat, i) => {
-                const angleDeg = nodeAngles[i];
-                const angleRad = (angleDeg * Math.PI) / 180;
-                const nx = CENTER_X + ARC_RADIUS * Math.cos(angleRad);
-                const ny = CENTER_Y + ARC_RADIUS * Math.sin(angleRad);
-                const isActive = activeIdx === i;
+              {/* Static base circular arc */}
+              <path
+                d={BASE_ARC_PATH}
+                fill="none"
+                stroke="#C9C5BD"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+
+              {/* Active progress overlay arc from Node 01 to current position */}
+              <path
+                ref={activePathRef}
+                d={describeArc(INITIAL_HEAD_DEG, INITIAL_HEAD_DEG)}
+                fill="none"
+                stroke="#151310"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+
+              {/* Numbered Index Circles 01..06 */}
+              {skills.map((cat, idx) => {
+                const isActive = idx === activeIdx;
+                const initialPos = pointOnArc(
+                  INITIAL_HEAD_DEG + idx * STEP_DEG
+                );
 
                 return (
                   <g
                     key={cat.numeral}
-                    className="arc-node pointer-events-auto cursor-pointer"
-                    data-cx={nx}
-                    data-cy={ny}
-                    transform={`rotate(-44 ${nx} ${ny})`}
-                    onClick={() => handleNodeClick(i)}
+                    ref={(el) => {
+                      nodeRefs.current[idx] = el;
+                    }}
+                    transform={`translate(${initialPos.x.toFixed(2)}, ${initialPos.y.toFixed(2)})`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Category ${cat.numeral}: ${cat.category}`}
+                    aria-pressed={isActive}
+                    onClick={() => handleNodeSelect(idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleNodeSelect(idx);
+                      }
+                    }}
+                    className="cursor-pointer focus:outline-none"
                   >
-                    {/* Circle Node */}
                     <circle
-                      cx={nx}
-                      cy={ny}
-                      r={isActive ? 25 : 22}
-                      fill={isActive ? "var(--ink)" : "var(--cream)"}
-                      stroke={isActive ? "var(--ink)" : "var(--line)"}
-                      strokeWidth={isActive ? "2" : "1.5"}
-                      className="transition-all duration-300 ease-out"
+                      cx={0}
+                      cy={0}
+                      r={isActive ? 36 : 28}
+                      fill={isActive ? "#151310" : "#EFEBE3"}
+                      stroke={isActive ? "#151310" : "rgba(10, 10, 10, 0.40)"}
+                      strokeWidth={2}
+                      className="transition-[r,fill,stroke] duration-300 ease-out"
                     />
-
-                    {/* Numeral in Playfair Display Italic */}
                     <text
-                      x={nx}
-                      y={ny + 5}
+                      x={0}
+                      y={1}
                       textAnchor="middle"
-                      fill={isActive ? "var(--cream)" : "var(--muted)"}
-                      className="font-serif italic font-medium text-sm transition-colors duration-300 select-none"
+                      dominantBaseline="central"
+                      fill={isActive ? "#F5F1E8" : "rgba(10, 10, 10, 0.75)"}
+                      style={{ fontSize: isActive ? "19px" : "14px" }}
+                      className="font-serif font-bold italic pointer-events-none select-none transition-[fill,font-size] duration-300 ease-out"
                     >
                       {cat.numeral}
                     </text>
                   </g>
                 );
               })}
-            </g>
-          </svg>
-        </div>
+            </svg>
+          </div>
 
-        {/* Right Side: Content for Active Category */}
-        <div className="flex-1 flex flex-col justify-center pl-6 pr-12 lg:pr-24 max-w-2xl">
-          <div ref={desktopContentRef} className="flex flex-col gap-6">
-            {/* Small letter-spaced label "Category 01" */}
-            <span className="font-sans text-xs tracking-[0.25em] text-muted uppercase font-medium">
-              Category {currentCategory.numeral}
-            </span>
+          {/* Middle Column: Single Unified Category Panel (Desktop & Mobile) */}
+          <div className="w-full max-w-[452px] flex flex-col items-center min-[900px]:items-start text-center min-[900px]:text-left">
+            <div ref={panelRef} className="w-full flex flex-col items-center min-[900px]:items-start gap-4">
+              {/* Category Label */}
+              <span className="font-sans font-bold text-[11px] leading-[1.5] tracking-[0.22em] uppercase text-[#6B665C]">
+                Category {currentCategory.numeral}
+              </span>
 
-            {/* Category Name in large Playfair Display bold */}
-            <h3 className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-ink tracking-tight leading-[1.08]">
-              {currentCategory.category}
-            </h3>
+              {/* Category Title */}
+              <h3 className="font-serif font-bold text-[clamp(32px,3.6vw,51.84px)] leading-[1.08] text-[#0A0A0A]">
+                {currentCategory.category}
+              </h3>
 
-            {/* Short description in muted Space Grotesk */}
-            <p className="font-sans text-base sm:text-lg text-muted/90 leading-relaxed max-w-xl">
-              {currentCategory.description}
-            </p>
+              {/* One-line Description */}
+              <p className="font-sans font-light text-[clamp(13px,0.95vw,13.68px)] leading-[1.6] text-[#57534A] max-w-[420px]">
+                {currentCategory.description}
+              </p>
 
-            {/* Skills as pill chips (fully rounded, filled --ink, cream text, 20px padding) */}
-            <div
-              ref={desktopPillsRef}
-              className="flex flex-wrap items-center gap-3 pt-3"
-            >
-              {currentCategory.items.map((skill) => (
-                <span
-                  key={skill}
-                  className="skill-pill inline-block bg-ink text-cream rounded-full px-5 py-2.5 sm:px-6 sm:py-3 font-sans text-xs sm:text-sm font-medium tracking-wide transition-transform duration-200 hover:scale-105"
-                >
-                  {skill}
-                </span>
-              ))}
+              {/* Tech Chips */}
+              <div
+                ref={pillsRef}
+                className="flex flex-wrap items-center justify-center min-[900px]:justify-start gap-2.5 pt-2"
+              >
+                {currentCategory.items.map((skill) => (
+                  <span
+                    key={skill}
+                    className="sk-tag inline-flex items-center rounded-full bg-[#151310] text-[#F5F1E8] border border-[#151310] px-5 py-2.5 font-sans font-bold text-[clamp(14px,1.05vw,15.12px)] leading-[1.5] tracking-[0.01em] whitespace-nowrap transition-transform duration-200 hover:scale-[1.04]"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* ========================================================= */}
-      {/* MOBILE LAYOUT (< lg): Horizontal Row at Top               */}
-      {/* ========================================================= */}
-      <div className="flex lg:hidden flex-col w-full h-full justify-center px-6 sm:px-12 py-16 gap-10">
-        {/* Horizontal row of numbered circles at the top */}
-        <div className="w-full flex items-center justify-between relative pb-4 border-b border-line">
-          {skills.map((cat, i) => {
-            const isActive = activeIdx === i;
-            return (
-              <button
-                key={cat.numeral}
-                type="button"
-                onClick={() => handleNodeClick(i)}
-                className={`w-11 h-11 rounded-full flex items-center justify-center font-serif italic text-sm transition-all duration-300 ${
-                  isActive
-                    ? "bg-ink text-cream border-2 border-ink shadow-md"
-                    : "bg-cream text-muted border border-line"
-                }`}
-                aria-label={`Category ${cat.numeral}: ${cat.category}`}
-              >
-                {cat.numeral}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Mobile Category Content with the same smooth transition */}
-        <div ref={mobileContentRef} className="flex flex-col gap-5">
-          <span className="font-sans text-xs tracking-[0.25em] text-muted uppercase font-medium">
-            Category {currentCategory.numeral}
-          </span>
-
-          <h3 className="font-serif text-3xl sm:text-4xl font-bold text-ink tracking-tight">
-            {currentCategory.category}
-          </h3>
-
-          <p className="font-sans text-sm sm:text-base text-muted/90 leading-relaxed">
-            {currentCategory.description}
-          </p>
-
-          <div
-            ref={mobilePillsRef}
-            className="flex flex-wrap items-center gap-2.5 pt-2"
-          >
-            {currentCategory.items.map((skill) => (
-              <span
-                key={skill}
-                className="skill-pill inline-block bg-ink text-cream rounded-full px-4 py-2 font-sans text-xs font-medium tracking-wide"
-              >
-                {skill}
-              </span>
-            ))}
-          </div>
+          {/* Right Spacer Column on Desktop (matches spec .sk-grid 3-column geometry) */}
+          <div aria-hidden="true" className="hidden min-[900px]:block" />
         </div>
       </div>
     </section>
