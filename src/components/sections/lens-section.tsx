@@ -5,6 +5,7 @@ import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { content, Film, Photo } from "@/data/content";
+import { features } from "@/config/features";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -13,7 +14,15 @@ if (typeof window !== "undefined") {
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-export function LensSection() {
+interface LensSectionProps {
+  showFilms?: boolean;
+  showPhotography?: boolean;
+}
+
+export function LensSection({
+  showFilms = features.showFilms,
+  showPhotography = features.showPhotography,
+}: LensSectionProps = {}) {
   const filmsSectionRef = useRef<HTMLElement | null>(null);
   const pinnedWrapperRef = useRef<HTMLDivElement | null>(null);
   const stripRef = useRef<HTMLDivElement | null>(null);
@@ -28,6 +37,8 @@ export function LensSection() {
 
   // 1. GSAP Layout Setup (useLayoutEffect with gsap.context)
   useIsomorphicLayoutEffect(() => {
+    if (!showFilms) return;
+
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -120,7 +131,7 @@ export function LensSection() {
       window.removeEventListener("load", handleLoad);
       ctx.revert();
     };
-  }, [films]);
+  }, [films, showFilms]);
 
   // 2. Lightbox keyboard navigation & escape handling
   const handleKeyDown = useCallback(
@@ -151,16 +162,21 @@ export function LensSection() {
   const activePhoto =
     activePhotoIdx !== null ? photos[activePhotoIdx] : null;
 
+  if (!showFilms && !showPhotography) {
+    return null;
+  }
+
   return (
     <>
       {/* ========================================================= */}
       {/* 1. FILMS SECTION (Dark Ink Background, Pinned Strip)      */}
       {/* ========================================================= */}
-      <section
-        id="films"
-        ref={filmsSectionRef}
-        className="relative w-full bg-ink text-cream overflow-hidden"
-      >
+      {showFilms && (
+        <section
+          id="films"
+          ref={filmsSectionRef}
+          className="relative w-full bg-ink text-cream overflow-hidden"
+        >
         {/* Letterbox bars scoped strictly inside Films section */}
         <div
           ref={letterboxTopRef}
@@ -228,14 +244,16 @@ export function LensSection() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ========================================================= */}
       {/* 2. PHOTOGRAPHY SECTION (Cream Background, z-index 2, 20vh)*/}
       {/* ========================================================= */}
-      <section
-        id="photography"
-        className="relative z-[2] mt-[20vh] w-full bg-cream text-ink py-20 md:py-28 px-6 sm:px-12 md:px-20 lg:px-32"
-      >
+      {showPhotography && (
+        <section
+          id="photography"
+          className={`relative z-[2] ${showFilms ? "mt-[20vh]" : ""} w-full bg-cream text-ink py-20 md:py-28 px-6 sm:px-12 md:px-20 lg:px-32`}
+        >
         <div className="max-w-7xl mx-auto">
           {/* Simple Header */}
           <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-ink tracking-tight mb-10 sm:mb-14">
@@ -264,6 +282,7 @@ export function LensSection() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ========================================================= */}
       {/* FULLSCREEN FILM MODAL (youtube-nocookie)                   */}

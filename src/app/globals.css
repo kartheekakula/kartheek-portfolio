@@ -258,8 +258,28 @@ body {
   );
 }
 
+/* Experience infinite marquee (spec: 38s linear infinite) */
+@keyframes xp-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.xp-mark-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: xp-marquee 38s linear infinite;
+}
+
 /* Strict prefers-reduced-motion reset */
 @media (prefers-reduced-motion: reduce) {
+  .xp-mark-track {
+    animation: none !important;
+  }
   *,
   *::before,
   *::after {

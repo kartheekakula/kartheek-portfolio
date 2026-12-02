@@ -104,8 +104,8 @@ export const content: PortfolioContent = {
   aboutText:
     "I'm Kartheek, a builder based in India, currently working on Arkee, a platform where filmmakers share short films and collaborate by craft. I'm a CS undergrad with a strong focus on building fast, functional, and genuinely useful products. I've interned at Alfaleus, led the entrepreneurship club, and done freelance video editing. I'm a curious mind with a weird fascination for building things better and turning rough sketches into clean, working products.",
   contactLine: {
-    line1: "Got a role, a product or a rough idea?",
-    line2: "Let's build something useful.",
+    line1: "Got an idea?",
+    line2: "Let's make it real.",
   },
 
   projects: [

@@ -11,4 +11,8 @@ export const features = {
   showMobileMenuButton: false,
   /** Logo wordmark in TopNav (when false, displays the top-left tagline instead) */
   showHeaderLogo: false,
+  /** Pinned Films section below Experience (hidden by default to match inspo page flow) */
+  showFilms: false,
+  /** Photography grid section below Films (hidden by default to match inspo page flow) */
+  showPhotography: false,
 } as const;
