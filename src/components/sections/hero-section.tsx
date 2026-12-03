@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { content } from "@/data/content";
@@ -10,8 +10,17 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export function HeroSection() {
-  const sectionRef = useRef<HTMLElement | null>(null);
+interface HeroSectionProps {
+  heroRef?: RefObject<HTMLElement | null>;
+  heroSlotRef?: RefObject<HTMLDivElement | null>;
+}
+
+export function HeroSection({ heroRef, heroSlotRef }: HeroSectionProps = {}) {
+  const internalSectionRef = useRef<HTMLElement | null>(null);
+  const internalSlotRef = useRef<HTMLDivElement | null>(null);
+  const resolvedSectionRef = heroRef ?? internalSectionRef;
+  const resolvedSlotRef = heroSlotRef ?? internalSlotRef;
+
   const nameRef = useRef<HTMLHeadingElement | null>(null);
   const linksRowRef = useRef<HTMLDivElement | null>(null);
 
@@ -39,7 +48,8 @@ export function HeroSection() {
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    if (prefersReducedMotion || !sectionRef.current) return;
+    const section = resolvedSectionRef.current;
+    if (prefersReducedMotion || !section) return;
 
     const ctx = gsap.context(() => {
       // 1. Subtle GPU-only entrance (keep h1 opacity: 1 for instant LCP paint)
@@ -106,7 +116,7 @@ export function HeroSection() {
             yPercent: -35,
             ease: "none",
             scrollTrigger: {
-              trigger: sectionRef.current,
+              trigger: section,
               start: "top top",
               end: "bottom top",
               scrub: true,
@@ -118,7 +128,7 @@ export function HeroSection() {
             yPercent: -55,
             ease: "none",
             scrollTrigger: {
-              trigger: sectionRef.current,
+              trigger: section,
               start: "top top",
               end: "bottom top",
               scrub: true,
@@ -126,42 +136,49 @@ export function HeroSection() {
           });
         }
       });
-    }, sectionRef);
+    }, section);
 
     return () => ctx.revert();
-  }, []);
+  }, [resolvedSectionRef]);
 
   return (
     <section
-      ref={sectionRef}
-      className="relative min-h-[100dvh] w-full bg-cream text-ink overflow-hidden flex flex-col py-[3vh] px-[3vw] select-none"
+      ref={resolvedSectionRef}
+      className="relative min-h-[100dvh] w-full bg-cream text-ink flex flex-col py-[3vh] px-[3vw] select-none"
     >
-      {/* Center Hero Stage */}
-      <div className="relative flex-1 flex flex-col items-center justify-center w-full max-[480px]:gap-[clamp(1rem,4vh,2rem)] pt-[5vh] pb-[6vh]">
+      {/* Center Hero Stage — no overflow-hidden/transform/clip-path on ancestors so 3D portrait is never clipped */}
+      <div className="relative flex-1 flex flex-col items-center justify-center min-[481px]:justify-end w-full pt-[9vh] pb-[6vh] min-[481px]:pt-[6vh] min-[481px]:pb-[8vh] max-[480px]:gap-[1rem]">
         {/* Top-Left 3D Accent (stacks above name on <=480px mobile) */}
         <div
           ref={leftParallaxRef}
-          className="pointer-events-none z-[3] w-[clamp(38px,11vw,48px)] min-[481px]:w-[clamp(60px,11vw,140px)] min-[481px]:absolute min-[481px]:top-[10%] min-[481px]:left-[5%] md:left-[9%] lg:left-[12%] will-change-transform"
+          className="pointer-events-none z-[3] w-[clamp(38px,11vw,48px)] min-[481px]:w-[clamp(60px,11vw,140px)] min-[481px]:absolute min-[481px]:top-[11%] min-[481px]:left-[5%] md:left-[9%] lg:left-[12%] will-change-transform"
         >
           <div ref={leftFloatRef} className="w-full h-auto will-change-transform">
             <HeroAccentLeft className="w-full h-auto" />
           </div>
         </div>
 
-        {/* Centerpiece Name + One Row of Links */}
-        <div className="relative z-[2] flex flex-col items-center max-w-full px-2">
+        {/* Centerpiece Stack: Giant Name + Overlapping Bottom-Anchored Portrait Slot + Quick Links */}
+        <div className="relative flex flex-col items-center w-full max-w-full px-2">
           <h1
             ref={nameRef}
-            className="m-0 font-hero-sans font-extrabold uppercase text-center text-ink text-[clamp(40px,12vw,192px)] leading-[0.92] tracking-[-0.02em] will-change-[transform,opacity]"
+            className="relative z-[2] m-0 font-hero-sans font-extrabold uppercase text-center text-ink text-[clamp(40px,12vw,192px)] leading-[0.92] tracking-[-0.02em] will-change-transform"
           >
             KARTHEEK
           </h1>
+
+          {/* Empty anchor slot matching hero portrait dimensions; upper portion overlaps lower edge of name */}
+          <div
+            ref={resolvedSlotRef}
+            aria-hidden="true"
+            className="relative z-[40] self-start left-1/2 -translate-x-1/2 -mt-[8px] min-[481px]:-mt-[clamp(22px,3.8vw,56px)] w-[clamp(220px,20vw,340px)] aspect-[4/5] rounded-[12px] pointer-events-none"
+          />
 
           {/* One Row of Links: Resume, GitHub, LinkedIn, Instagram */}
           <nav
             ref={linksRowRef}
             aria-label="Hero Quick Links"
-            className="mt-7 sm:mt-10 flex flex-wrap items-center justify-center gap-[0.5rem] sm:gap-[0.65rem] will-change-[transform,opacity]"
+            className="relative z-[35] mt-5 sm:mt-7 flex flex-wrap items-center justify-center gap-[0.5rem] sm:gap-[0.65rem] will-change-[transform,opacity]"
           >
             {heroLinks.map((link) => (
               <a
@@ -180,7 +197,7 @@ export function HeroSection() {
         {/* Bottom-Right 3D Accent (stacks below name/links on <=480px mobile) */}
         <div
           ref={rightParallaxRef}
-          className="pointer-events-none z-[3] w-[clamp(40px,11vw,48px)] min-[481px]:w-[clamp(56px,12vw,155px)] min-[481px]:absolute min-[481px]:bottom-[16%] min-[481px]:right-[5%] md:right-[10%] lg:right-[15%] will-change-transform"
+          className="pointer-events-none z-[3] w-[clamp(40px,11vw,48px)] min-[481px]:w-[clamp(56px,12vw,155px)] min-[481px]:absolute min-[481px]:bottom-[18%] min-[481px]:right-[5%] md:right-[10%] lg:right-[14%] will-change-transform"
         >
           <div ref={rightFloatRef} className="w-full h-auto will-change-transform">
             <HeroAccentRight className="w-full h-auto" />

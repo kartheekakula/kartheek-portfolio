@@ -1,5 +1,4 @@
-import { HeroSection } from "@/components/sections/hero-section";
-import { AboutSection } from "@/components/sections/about-section";
+import { HeroAboutBridge } from "@/components/sections/hero-about-bridge";
 import { ProjectsSection } from "@/components/sections/projects-section";
 import { SkillsSection } from "@/components/sections/skills-section";
 import { ExperienceSection } from "@/components/sections/experience-section";
@@ -9,11 +8,8 @@ import { ContactSection } from "@/components/sections/contact-section";
 export default function Home() {
   return (
     <main className="min-h-screen flex flex-col">
-      {/* Light Cream: Hero (Full Viewport) */}
-      <HeroSection />
-
-      {/* Light Cream: About */}
-      <AboutSection />
+      {/* Light Cream: Hero + About bridged by single 3D-flipping portrait */}
+      <HeroAboutBridge />
 
       {/* Dark Ink: Projects (Pinned Full Viewport Scroller) */}
       <div className="section-ink w-full">

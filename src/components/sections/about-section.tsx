@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import Image from "next/image";
+import { useEffect, useRef, type RefObject } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { content } from "@/data/content";
@@ -10,9 +9,14 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export function AboutSection() {
+interface AboutSectionProps {
+  aboutPhotoSlotRef?: RefObject<HTMLDivElement | null>;
+}
+
+export function AboutSection({ aboutPhotoSlotRef }: AboutSectionProps = {}) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const portraitWrapRef = useRef<HTMLDivElement | null>(null);
+  const internalSlotRef = useRef<HTMLDivElement | null>(null);
+  const resolvedSlotRef = aboutPhotoSlotRef ?? internalSlotRef;
   const textItemsRef = useRef<(HTMLElement | null)[]>([]);
 
   useEffect(() => {
@@ -23,7 +27,7 @@ export function AboutSection() {
     if (prefersReducedMotion || !sectionRef.current) return;
 
     const ctx = gsap.context(() => {
-      // 1. Editorial text scroll reveal (transform + opacity only)
+      // Editorial text scroll reveal (transform only so text stays full contrast)
       const items = textItemsRef.current.filter(
         (el): el is HTMLElement => el !== null
       );
@@ -31,9 +35,7 @@ export function AboutSection() {
       if (items.length > 0) {
         gsap.fromTo(
           items,
-          {
-            y: 22,
-          },
+          { y: 22 },
           {
             y: 0,
             stagger: 0.14,
@@ -47,55 +49,6 @@ export function AboutSection() {
           }
         );
       }
-
-      // 2. Portrait 3D scroll reveal on desktop/tablet (>768px), flat fade on mobile
-      if (portraitWrapRef.current) {
-        const mm = gsap.matchMedia();
-
-        mm.add("(min-width: 769px)", () => {
-          gsap.fromTo(
-            portraitWrapRef.current,
-            {
-              y: 44,
-              rotateY: 68,
-              rotateX: 10,
-              scale: 0.92,
-              transformPerspective: 700,
-            },
-            {
-              y: 0,
-              rotateY: 0,
-              rotateX: 0,
-              scale: 1,
-              transformPerspective: 700,
-              ease: "power2.out",
-              scrollTrigger: {
-                trigger: sectionRef.current,
-                start: "top 88%",
-                end: "center 52%",
-                scrub: true,
-              },
-            }
-          );
-        });
-
-        mm.add("(max-width: 768px)", () => {
-          gsap.fromTo(
-            portraitWrapRef.current,
-            { y: 20 },
-            {
-              y: 0,
-              ease: "power2.out",
-              scrollTrigger: {
-                trigger: portraitWrapRef.current,
-                start: "top 85%",
-                end: "top 55%",
-                scrub: true,
-              },
-            }
-          );
-        });
-      }
     }, sectionRef);
 
     return () => ctx.revert();
@@ -107,17 +60,17 @@ export function AboutSection() {
     <section
       id="about"
       ref={sectionRef}
-      className="relative min-h-[100dvh] w-full bg-cream text-ink py-[6vh] px-[3vw] sm:py-[8vh] flex flex-col justify-center scroll-mt-6 overflow-x-clip"
+      className="relative min-h-[100dvh] w-full bg-cream text-ink py-[6vh] px-[3vw] sm:py-[8vh] flex flex-col justify-center scroll-mt-6"
     >
-      {/* Inspo Three-Slot Editorial Grid (Left Intro | Center Portrait | Right Bio + CTA) */}
+      {/* Inspo Three-Slot Editorial Grid (Left Intro | Center Portrait Slot | Right Bio + CTA) */}
       <div className="w-full flex-1 grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center justify-items-center lg:justify-items-stretch text-center lg:text-left gap-12 lg:gap-[4vw]">
-        {/* Left Side: Heading "Hey!" + Paragraph 1 */}
-        <div className="flex flex-col items-center lg:items-start gap-[1.4rem] max-w-[46ch] lg:max-w-none lg:ml-[clamp(2rem,8vw,9rem)]">
+        {/* Left Side: Heading "Hey!" + Paragraph 1 (2nd below portrait slot on mobile) */}
+        <div className="order-2 lg:order-1 flex flex-col items-center lg:items-start gap-[1.4rem] max-w-[46ch] lg:max-w-none lg:ml-[clamp(2rem,8vw,9rem)]">
           <h2
             ref={(el) => {
               textItemsRef.current[0] = el;
             }}
-            className="m-0 font-hero-sans font-extrabold text-[clamp(40px,5vw,72px)] leading-none text-ink tracking-tight will-change-[transform,opacity]"
+            className="m-0 font-hero-sans font-extrabold text-[clamp(40px,5vw,72px)] leading-none text-ink tracking-tight will-change-transform"
           >
             Hey!
           </h2>
@@ -126,7 +79,7 @@ export function AboutSection() {
             ref={(el) => {
               textItemsRef.current[1] = el;
             }}
-            className="font-sans text-[14px] lg:text-[clamp(14px,1.05vw,16px)] leading-[1.6] text-muted-strong font-medium max-w-[34ch] lg:max-w-[30ch] tracking-[-0.01em] will-change-[transform,opacity]"
+            className="font-sans text-[14px] lg:text-[clamp(14px,1.05vw,16px)] leading-[1.6] text-muted-strong font-medium max-w-[34ch] lg:max-w-[30ch] tracking-[-0.01em] will-change-transform"
           >
             I&apos;m Kartheek, a builder based in India, currently working on{" "}
             <strong className="font-extrabold text-ink">Arkee</strong>, a
@@ -135,28 +88,20 @@ export function AboutSection() {
           </p>
         </div>
 
-        {/* Center: Main Portrait (/images/portrait.jpg) */}
+        {/* Center Slot: Empty landing target for the single Hero->About <img> (sits above text on mobile) */}
         <div
-          ref={portraitWrapRef}
-          className="group relative w-[220px] sm:w-[250px] lg:w-[clamp(220px,20vw,310px)] aspect-[3/4] rounded-[10px] overflow-hidden shadow-[0_22px_50px_rgba(10,10,10,0.16)] bg-surface will-change-transform"
-        >
-          <Image
-            src="/images/portrait.jpg"
-            alt="Portrait of Kartheek Akula"
-            fill
-            sizes="(max-width: 768px) 220px, (max-width: 1024px) 250px, 310px"
-            className="object-cover object-[center_20%] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-            priority
-          />
-        </div>
+          ref={resolvedSlotRef}
+          aria-hidden="true"
+          className="order-1 lg:order-2 relative w-[220px] sm:w-[250px] lg:w-[clamp(220px,20vw,310px)] aspect-[4/5] rounded-[12px] pointer-events-none"
+        />
 
         {/* Right Side: Paragraphs 2 & 3 + Animated Underline CTA */}
-        <div className="flex flex-col items-center lg:items-start gap-[1.1rem] max-w-[46ch] lg:max-w-[34ch]">
+        <div className="order-3 flex flex-col items-center lg:items-start gap-[1.1rem] max-w-[46ch] lg:max-w-[34ch]">
           <p
             ref={(el) => {
               textItemsRef.current[2] = el;
             }}
-            className="font-sans text-[18px] lg:text-[clamp(16px,1.25vw,19px)] leading-[1.65] text-muted-strong font-semibold tracking-[-0.03em] will-change-[transform,opacity]"
+            className="font-sans text-[18px] lg:text-[clamp(16px,1.25vw,19px)] leading-[1.65] text-muted-strong font-semibold tracking-[-0.03em] will-change-transform"
           >
             I&apos;m a CS undergrad with a strong focus on building fast,
             functional, and genuinely useful products.
@@ -166,7 +111,7 @@ export function AboutSection() {
             ref={(el) => {
               textItemsRef.current[3] = el;
             }}
-            className="font-sans text-[18px] lg:text-[clamp(16px,1.25vw,19px)] leading-[1.65] text-muted-strong font-semibold tracking-[-0.03em] will-change-[transform,opacity]"
+            className="font-sans text-[18px] lg:text-[clamp(16px,1.25vw,19px)] leading-[1.65] text-muted-strong font-semibold tracking-[-0.03em] will-change-transform"
           >
             I&apos;ve interned at Alfaleus, led the entrepreneurship club, and
             done freelance video editing. I&apos;m a curious mind with a weird
@@ -179,7 +124,7 @@ export function AboutSection() {
             ref={(el) => {
               textItemsRef.current[4] = el;
             }}
-            className="pt-1 will-change-[transform,opacity]"
+            className="pt-1 will-change-transform"
           >
             <a
               href={mailtoHref}
