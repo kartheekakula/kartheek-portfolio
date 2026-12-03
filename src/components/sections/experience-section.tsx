@@ -92,7 +92,7 @@ export function ExperienceSection() {
 
       {/* Quiet Education Footnote below card pile */}
       <div className="relative z-10 w-full px-6 pb-[14vh] flex justify-center">
-        <p className="font-sans font-medium text-[11px] sm:text-xs leading-[1.6] tracking-[0.18em] uppercase text-white/45 text-center">
+        <p className="font-sans font-medium text-[11px] sm:text-xs leading-[1.6] tracking-[0.18em] uppercase text-white/55 text-center">
           {educationNote ||
             "VIT-AP University, B.Tech Computer Science, 2024 to 2028"}
         </p>

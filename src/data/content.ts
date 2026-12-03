@@ -304,37 +304,37 @@ export const content: PortfolioContent = {
   photos: [
     {
       id: "photo-01",
-      title: "Photo 1",
+      title: "Tokyo Dawn",
       src: "/images/photos/tokyo-dawn.jpg",
       aspectClass: "aspect-[4/5]",
     },
     {
       id: "photo-02",
-      title: "Photo 2",
+      title: "Barbican Geometry",
       src: "/images/photos/barbican.jpg",
       aspectClass: "aspect-[16/9]",
     },
     {
       id: "photo-03",
-      title: "Photo 3",
+      title: "Amaravati Grid",
       src: "/images/photos/amaravati-grid.jpg",
       aspectClass: "aspect-[3/4]",
     },
     {
       id: "photo-04",
-      title: "Photo 4",
+      title: "Kyoto Eaves",
       src: "/images/photos/kyoto-eaves.jpg",
       aspectClass: "aspect-[1/1]",
     },
     {
       id: "photo-05",
-      title: "Photo 5",
+      title: "Metro Car",
       src: "/images/photos/metro-car.jpg",
       aspectClass: "aspect-[16/9]",
     },
     {
       id: "photo-06",
-      title: "Photo 6",
+      title: "Concrete Light",
       src: "/images/photos/concrete-light.jpg",
       aspectClass: "aspect-[4/5]",
     },
@@ -343,25 +343,25 @@ export const content: PortfolioContent = {
   films: [
     {
       id: "film-01",
-      title: "Film 1",
+      title: "Quiet Geometry",
       youtubeId: "L_LUpnjgPso",
       thumbnail: "/images/films/quiet-geometry.jpg",
     },
     {
       id: "film-02",
-      title: "Film 2",
+      title: "Machinery in Silence",
       youtubeId: "jNQXAC9IVRw",
       thumbnail: "/images/films/machinery-in-silence.jpg",
     },
     {
       id: "film-03",
-      title: "Film 3",
+      title: "Night Drift",
       youtubeId: "dQw4w9WgXcQ",
       thumbnail: "/images/films/night-drift.jpg",
     },
     {
       id: "film-04",
-      title: "Film 4",
+      title: "Shinjuku Study",
       youtubeId: "kJQP7kiw5Fk",
       thumbnail: "/images/films/shinjuku.jpg",
     },

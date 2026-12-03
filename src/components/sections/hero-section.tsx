@@ -42,9 +42,21 @@ export function HeroSection() {
     if (prefersReducedMotion || !sectionRef.current) return;
 
     const ctx = gsap.context(() => {
-      // 1. Subtle GPU-only entrance (transform + opacity)
+      // 1. Subtle GPU-only entrance (keep h1 opacity: 1 for instant LCP paint)
+      if (nameRef.current) {
+        gsap.fromTo(
+          nameRef.current,
+          { y: 12 },
+          {
+            y: 0,
+            duration: 0.65,
+            ease: "power3.out",
+            clearProps: "transform",
+          }
+        );
+      }
+
       const introTargets = [
-        nameRef.current,
         linksRowRef.current,
         leftParallaxRef.current,
         rightParallaxRef.current,

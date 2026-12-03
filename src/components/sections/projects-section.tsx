@@ -246,11 +246,11 @@ export function ProjectsSection() {
               className="group w-full pt-[6vh] border-t border-white/[0.08] flex flex-col items-start text-left min-[769px]:w-[clamp(440px,44.03vw,634px)] min-[769px]:shrink-0 min-[769px]:pt-[27px] min-[769px]:border-t-0 min-[769px]:py-[27px] min-[769px]:px-[clamp(24px,3.5vw,50.4px)]"
             >
               {/* 1. Number + vertical hairline + Category */}
-              <div className="card-reveal flex items-center gap-3 font-sans font-medium text-[11px] leading-[1.5] tracking-[0.25em] uppercase text-[#646464] mb-4">
+              <div className="card-reveal flex items-center gap-3 font-sans font-medium text-[11px] leading-[1.5] tracking-[0.25em] uppercase text-white/55 mb-4">
                 <span className="tabular-nums">{project.numeral}</span>
                 <span
                   aria-hidden="true"
-                  className="h-3 w-px bg-white/[0.18]"
+                  className="h-3 w-px bg-white/[0.22] shrink-0"
                 />
                 <span>{project.category}</span>
               </div>
@@ -314,7 +314,7 @@ export function ProjectsSection() {
       </div>
 
       {/* Bottom Progress Bar & Live Counter ("01 / 03") — Desktop only per spec */}
-      <div className="hidden min-[769px]:flex relative z-10 w-full px-[6vw] pb-[5vh] items-center justify-between gap-6 motion-reduce:hidden">
+      <div className="hidden min-[769px]:flex relative z-10 w-full pl-[6vw] pr-[88px] min-[1280px]:pr-[6vw] pb-[5vh] items-center justify-between gap-6 motion-reduce:hidden">
         <div className="flex-1 h-[1.5px] bg-white/[0.22] relative overflow-hidden">
           <div
             ref={progressBarRef}
@@ -325,7 +325,7 @@ export function ProjectsSection() {
 
         <div
           aria-live="polite"
-          className="font-sans font-medium text-[12px] leading-[1.5] tracking-[0.22em] text-white/45 tabular-nums whitespace-nowrap"
+          className="font-sans font-medium text-[12px] leading-[1.5] tracking-[0.22em] text-white/60 tabular-nums whitespace-nowrap"
         >
           {currentNumber} / {totalCount}
         </div>

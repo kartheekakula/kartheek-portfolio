@@ -32,17 +32,15 @@ export function AboutSection() {
         gsap.fromTo(
           items,
           {
-            opacity: 0.15,
-            y: 20,
+            y: 22,
           },
           {
-            opacity: 1,
             y: 0,
-            stagger: 0.16,
+            stagger: 0.14,
             ease: "power2.out",
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: "top 80%",
+              start: "top 84%",
               end: "center 52%",
               scrub: true,
             },
@@ -58,7 +56,6 @@ export function AboutSection() {
           gsap.fromTo(
             portraitWrapRef.current,
             {
-              opacity: 0.15,
               y: 44,
               rotateY: 68,
               rotateX: 10,
@@ -66,7 +63,6 @@ export function AboutSection() {
               transformPerspective: 700,
             },
             {
-              opacity: 1,
               y: 0,
               rotateY: 0,
               rotateX: 0,
@@ -86,9 +82,8 @@ export function AboutSection() {
         mm.add("(max-width: 768px)", () => {
           gsap.fromTo(
             portraitWrapRef.current,
-            { opacity: 0, y: 20 },
+            { y: 20 },
             {
-              opacity: 1,
               y: 0,
               ease: "power2.out",
               scrollTrigger: {
